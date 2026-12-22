@@ -1,4 +1,4 @@
-name: Build APK
+name: Build StudyAI APK
 
 on:
   push:
@@ -22,40 +22,29 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle 8.11.1
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: "8.11.1"
 
-      - name: Find and extract ZIP
+      - name: Check project files
         run: |
-          ZIP=$(find . -maxdepth 2 -type f -iname "*.zip" | head -n 1)
-
-          if [ -z "$ZIP" ]; then
-            echo "ERROR: ZIP archive not found!"
-            echo "Repository files:"
-            find . -maxdepth 3 -type f
-            exit 1
-          fi
-
-          echo "Found archive: $ZIP"
-          mkdir -p project
-          unzip -o "$ZIP" -d project
-
-      - name: Check project structure
-        run: |
-          test -f project/settings.gradle.kts
-          test -f project/app/build.gradle.kts
-          test -f project/app/src/main/AndroidManifest.xml
+          test -f settings.gradle.kts
+          test -f build.gradle.kts
+          test -f gradle.properties
+          test -f app/build.gradle.kts
+          test -f app/src/main/AndroidManifest.xml
+          test -f app/src/main/java/ru/studyai/MainActivity.kt
+          test -f app/src/main/java/ru/studyai/Office.kt
+          test -f app/src/main/java/ru/studyai/StudyTools.kt
 
       - name: Build APK
-        working-directory: project
         run: gradle --no-daemon clean assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v6
         with:
           name: StudyAI-debug-apk
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
